@@ -4,7 +4,7 @@
 [![.NET Framework](https://img.shields.io/badge/.NET%20Framework-4.7.2-512BD4)](https://dotnet.microsoft.com/)
 [![Excel-DNA](https://img.shields.io/badge/Excel--DNA-1.9.0-green)](https://excel-dna.net/)
 [![Power BI](https://img.shields.io/badge/Power%20BI-Pro%20|%20Premium%20|%20Fabric-F2C811)](https://powerbi.microsoft.com/)
-[![Version](https://img.shields.io/badge/version-1.0.0-brightgreen)](https://github.com/[owner]/CubeConnector/releases)
+[![Version](https://img.shields.io/badge/version-1.2.0-brightgreen)](https://github.com/ejheflin/CubeConnector/releases)
 
 A fast, flexible Excel add-in that allows you to expose your PowerBI measures as excel functions with intelligent caching and drillthrough capabilities.
 
@@ -76,7 +76,7 @@ Your formulas are stored per user, so there's no need to place a `CubeConnectorC
 
 #### Option 2: Manual JSON Edit
 
-Edit the `CubeConnectorConfig.json` file directly in the same directory as the `.xll` file:
+Write a `CubeConnectorConfig.json` file (structure below), then load it with **Import** in the Manage Formulas task pane. (On first run only, a `CubeConnectorConfig.json` placed next to the `.xll` is imported automatically.) In the file:
 - Paste in your tenantID
 - Paste in your datasetID
 - (optional) Define each param - these are used as filters for the function

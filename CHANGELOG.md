@@ -7,11 +7,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Removed
-- Retired the standalone web-based Config Editor (GitHub Pages `docs/index.html`). Configuration now lives in the in-Excel task pane (**Data ▸ CubeConnector ▸ Manage Formulas**), which authenticates, enumerates models/measures, and registers formulas directly.
+## [1.2.0] - 2026-12-07
 
 ### Added
-- Initial public release
+- **In-Excel configuration wizard** (**Data ▸ CubeConnector ▸ Manage Formulas**), docked as a task pane: sign in, pick a workspace, model and measure, add filters, and save — no JSON editing required.
+  - Searchable model, measure and filter-field pickers with grouping and descriptions
+  - Independent Match / Range-start / Range-end filter kinds, with data types taken from the chosen field
+  - Example value shown for the selected filter field
+  - Import and export of formula definitions
+  - Follows the Office light/dark theme
+- **Live formula registration**: new and changed formulas work immediately; Excel only needs a restart when a formula is removed.
+- **Multiple models**: one connection per dataset, with readable connection names.
+- **Auto-refresh** toggle on the ribbon (off by default), with a first-run prompt.
+- **Optional zero-click sign-in add-on** (`WamHelper`), which uses Windows single sign-on when your environment allows it.
+
+### Changed
+- Formulas are now stored per user (in `%LOCALAPPDATA%\CubeConnector`) instead of in `CubeConnectorConfig.json` next to the add-in. On first run, an existing `CubeConnectorConfig.json` beside the `.xll` is imported automatically.
+- New formulas no longer get a forced `CC.` prefix; you choose the full name. Existing formula names are kept as they are. Names that clash with built-in Excel functions are blocked.
+- Sign-in runs in the background and no longer freezes Excel; it can be cancelled and retried.
+- Ribbon redesigned. **Clear Cache** has moved into the **Refresh** drop-down.
+- Download is now `CubeConnector.zip` containing `CubeConnector.xll` and `WebView2Loader.dll` (keep them in the same folder).
+
+### Removed
+- The standalone web-based Config Editor (GitHub Pages). Use the in-Excel wizard instead.
+- **Drill to Pivot** is hidden for now, pending more testing. Drill to Details is unchanged.
+
+### Fixed
+- Keyboard focus returns to the worksheet after using the task pane.
+- Table names in generated DAX filters are now quoted, so names with spaces work.
+- Force refresh no longer loops a pop-up when nothing needs refreshing.
+- Refresh no longer briefly shows the hidden cache and query sheets while they are created.
+- Changing a formula's number of parameters re-registers it without a restart, and no longer pops up a "Repeated function name" warning.
+
+## [1.1.1] - 2026-01-31
+
+Covers changes released in 1.1.0 and 1.1.1.
+
+### Added
 - Dynamic function registration from JSON configuration
 - Intelligent caching system with hidden worksheet storage
 - Drill-to-details functionality via context menu
@@ -24,7 +56,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Azure AD authentication support
 - Cache refresh via ribbon button and context menu
 - Query pool analyzer for optimization
-- Comprehensive documentation and examples
 - **Support for UDFs in arithmetic expressions** (e.g., `=MyFunc(1)+50`, `=MyFunc(1)*2`)
 - **Support for multiple UDFs per cell** (e.g., `=MyFunc(1)+MyFunc(2)`) - each UDF cached separately
 - **Force Refresh option** when no cells need refreshing - clears and rebuilds entire cache
@@ -38,21 +69,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Refresh manager detects and parses multiple UDF calls within a single formula
 - Error display: standalone UDFs show #REFRESH, UDFs in expressions show #VALUE! (both resolved on refresh)
 
-### Deprecated
-- N/A (initial release)
-
-### Removed
-- N/A (initial release)
-
 ### Fixed
 - **Critical**: UDFs now work correctly in arithmetic expressions without #VALUE! errors
 - **Critical**: Multiple UDFs per cell are properly identified and cached during refresh
 - Type marshaling issues that prevented calculated results in Excel formulas
 
-### Security
-- N/A (initial release)
-
-## [1.0.0] - YYYY-MM-DD
+## [1.0.0] - 2026-01-17
 
 ### Added
 - Core functionality for querying Power BI datasets from Excel
@@ -108,5 +130,7 @@ Always back up your workbooks and configurations before upgrading.
 
 ---
 
-[Unreleased]: https://github.com/[owner]/CubeConnector/compare/v1.0.0...HEAD
-[1.0.0]: https://github.com/[owner]/CubeConnector/releases/tag/v1.0.0
+[Unreleased]: https://github.com/ejheflin/CubeConnector/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/ejheflin/CubeConnector/compare/v1.1.1...v1.2.0
+[1.1.1]: https://github.com/ejheflin/CubeConnector/compare/v1.0.0...v1.1.1
+[1.0.0]: https://github.com/ejheflin/CubeConnector/releases/tag/v1.0.0
