@@ -303,9 +303,7 @@ namespace CubeConnector
                     ImportRelationships: Type.Missing);
             }
 
-            Excel.Worksheet sheet = wb.Worksheets.Add();
-            sheet.Name = TempSheetName;
-            sheet.Visible = Excel.XlSheetVisibility.xlSheetHidden;
+            Excel.Worksheet sheet = DynamicFunctionRegistration.AddHiddenSheet(wb, TempSheetName);
 
             Excel.ListObject lo = sheet.ListObjects.Add(
                 SourceType: Excel.XlListObjectSourceType.xlSrcExternal,

@@ -1125,9 +1125,7 @@ namespace CubeConnector
                 }
                 catch
                 {
-                    querySheet = workbook.Worksheets.Add();
-                    querySheet.Name = querySheetName;
-                    querySheet.Visible = Excel.XlSheetVisibility.xlSheetHidden;
+                    querySheet = DynamicFunctionRegistration.AddHiddenSheet(workbook, querySheetName);
 
                     Excel.OLEDBConnection oledbConn = conn.OLEDBConnection;
 

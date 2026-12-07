@@ -47,11 +47,17 @@ namespace CubeConnector
         private static readonly System.Collections.Generic.Dictionary<string, int> _registeredArity =
             new System.Collections.Generic.Dictionary<string, int>(System.StringComparer.OrdinalIgnoreCase);
 
+        // Every name registered with Excel-DNA this session (never cleared: Excel-DNA keeps
+        // them until restart). Registering one of these again is a deliberate overwrite.
+        private static readonly System.Collections.Generic.HashSet<string> _everRegistered =
+            new System.Collections.Generic.HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
+
         public void AutoOpen()  // NOT static anymore
         {
             try
             {
                 RuntimeBootstrap.EnsureWebView2Loader();
+                RegistrationLogFilter.Install();
                 FunctionStore.MigrateLegacyIfNeeded();
 
                 // Store Excel Application reference for cache access
@@ -172,11 +178,17 @@ namespace CubeConnector
 
                 try
                 {
-                    ExcelIntegration.RegisterDelegates(
-                        new List<Delegate> { registration.FunctionDelegate },
-                        new List<object> { registration.FunctionAttributes },
-                        new List<List<object>> { registration.ParameterAttributes }
-                    );
+                    // Re-registering a name we registered earlier this session is intended (it
+                    // replaces the old signature), so hide Excel-DNA's "Repeated function name" pop-up.
+                    using (_everRegistered.Contains(attr.Name) ? RegistrationLogFilter.ExpectRepeatOf(attr.Name) : null)
+                    {
+                        ExcelIntegration.RegisterDelegates(
+                            new List<Delegate> { registration.FunctionDelegate },
+                            new List<object> { registration.FunctionAttributes },
+                            new List<List<object>> { registration.ParameterAttributes }
+                        );
+                    }
+                    _everRegistered.Add(attr.Name);
 
                     //System.Windows.Forms.MessageBox.Show($"SUCCESS: {attr.Name}", "Debug");
                 }
@@ -573,6 +585,37 @@ namespace CubeConnector
                 throw;
             }
         }
+        /// <summary>
+        /// Add a worksheet that the user never sees. Worksheets.Add activates the new sheet, so
+        /// without this the user briefly sees it before it is hidden. Screen updating is paused,
+        /// the sheet is hidden at once, and the previously active sheet is reactivated.
+        /// </summary>
+        internal static Microsoft.Office.Interop.Excel.Worksheet AddHiddenSheet(
+            Microsoft.Office.Interop.Excel.Workbook workbook, string name)
+        {
+            var app = workbook.Application;
+            bool prevScreen = app.ScreenUpdating;
+            object prevActive = null;
+            try { prevActive = workbook.ActiveSheet; } catch { }
+            app.ScreenUpdating = false;
+            try
+            {
+                var sheet = (Microsoft.Office.Interop.Excel.Worksheet)workbook.Worksheets.Add();
+                sheet.Name = name;
+                sheet.Visible = Microsoft.Office.Interop.Excel.XlSheetVisibility.xlSheetHidden;
+                if (prevActive != null)
+                {
+                    // Late-bound: the active sheet may be a worksheet or a chart sheet.
+                    try { prevActive.GetType().InvokeMember("Activate", System.Reflection.BindingFlags.InvokeMethod, null, prevActive, null); } catch { }
+                }
+                return sheet;
+            }
+            finally
+            {
+                app.ScreenUpdating = prevScreen;
+            }
+        }
+
         internal static void EnsureCacheExists()
         {
             try
@@ -589,8 +632,7 @@ namespace CubeConnector
                 catch
                 {
                     // Create cache sheet
-                    cacheSheet = (Microsoft.Office.Interop.Excel.Worksheet)workbook.Worksheets.Add();
-                    cacheSheet.Name = "__CubeConnector_Cache__";
+                    cacheSheet = AddHiddenSheet(workbook, "__CubeConnector_Cache__");
                 }
 
                 // Check if cache table exists
